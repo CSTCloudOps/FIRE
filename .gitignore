@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.ipynb_checkpoints/
+results/
+!results/.gitkeep
+data/processed/
+data/benchmarks/
+*.log

@@ -1,0 +1,79 @@
+project:
+  seed: 42
+  timezone: Asia/Shanghai
+  data_version: traceroute_logs_20260326
+  config_version: v0.1
+
+paths:
+  traceroute_logs_dir: traceroute_logs
+  processed_dir: data/processed
+  benchmark_dir: data/benchmarks
+  results_root: results
+
+dataset:
+  min_path_len: 2
+  required_first_hop_asn: AS7497
+  asn_prefix_overrides:
+    "159.226.0.0/16": AS7497
+  graph_window_cycles: 24
+  rtt_window: 12
+  train_split_ratio: 0.7
+  val_split_ratio: 0.15
+  censorship_strategy: filter
+  parse_only_status_ok: true
+
+graphsage:
+  enabled: true
+  num_layers: 2
+  embedding_dim: 16
+  epochs: 25
+  lr: 0.02
+  weight_decay: 0.00001
+  use_torch_if_available: true
+  max_train_samples: 200000
+
+temporal_encoder:
+  mode: transformer
+  fallback_mode: lite
+  history_len: 12
+  d_model: 32
+  nhead: 4
+  num_layers: 2
+
+lifetime_model:
+  random_state: 42
+  cv: 2
+  n_jobs: 1
+  use_log_target: true
+  use_sample_weight: true
+  sample_weight_alpha: 0.5
+  tune_blend_on_val: true
+  rf_grid:
+    n_estimators: [120]
+    max_depth: [12]
+    min_samples_split: [4]
+    min_samples_leaf: [2]
+
+anomaly:
+  epsilon: 0.000001
+  theta: 1.0
+  theta_grid: [0.5, 1.0, 1.5, 2.0]
+
+rca:
+  top_k: 5
+  llm_mode: mock
+  llm_model: gpt-4.1-mini
+  llm_base_url: ""
+
+recovery:
+  mode: soft
+  top_k: 5
+  avoid_top_n: 3
+  max_events: 8000
+  lambda1: 1.0
+  lambda2: 1.0
+  lambda3: 0.8
+  lambda4: 1.2
+
+evaluation:
+  case_study_top_n: 3
